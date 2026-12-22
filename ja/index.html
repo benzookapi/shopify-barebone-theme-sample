@@ -402,6 +402,14 @@
                 で <code>link_card</code> の2つのインスタンスを探しましょう。
               </p>
             </div>
+            <div class="exercise">
+              <h3>同じ商品で2つのテンプレートを比較する</h3>
+              <p>
+                デフォルトの商品テンプレートでは、数量はセクション専用のブロックです。
+                商品テンプレートを <code>blocks</code> に切り替え、購入フォームの中で在庫を数量の上に移動してみましょう。
+                フォーム自体は固定で、子ブロックの並び順だけが <code>block_order</code> に保存されます。
+              </p>
+            </div>
             <ul class="source-links">
               <li>
                 <a
@@ -411,6 +419,18 @@
                   aria-describedby="external-link-note"
                   >link_card.liquid <span aria-hidden="true">↗</span></a
                 >
+              </li>
+              <li>
+                <a
+                  href="https://github.com/benzookapi/shopify-barebone-theme-sample/blob/main/templates/product.blocks.json"
+                  target="_blank" rel="noopener" aria-describedby="external-link-note"
+                  >product.blocks.json <span aria-hidden="true">↗</span></a>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/benzookapi/shopify-barebone-theme-sample/blob/main/blocks/_product_form.liquid"
+                  target="_blank" rel="noopener" aria-describedby="external-link-note"
+                  >_product_form.liquid <span aria-hidden="true">↗</span></a>
               </li>
               <li>
                 <a
@@ -779,8 +799,8 @@
               <div>
                 <p>
                   同じテンプレートを割り当てた商品は、セクションの構成を共有します。構成を変えるときは
-                  <code>product.featured.json</code>
-                  のような別テンプレートを作り、対象の商品に割り当てます。構成は同じで値だけ商品ごとに変えたいときは、対応する設定に動的ソースとして商品メタフィールドを接続できます。
+                  <code>product.blocks.json</code>
+                  のような別テンプレートを選び、対象の商品に割り当てます。構成は同じで値だけ商品ごとに変えたいときは、対応する設定に動的ソースとして商品メタフィールドを接続できます。
                 </p>
                 <a
                   href="https://shopify.dev/docs/storefronts/themes/architecture/settings/dynamic-sources"
@@ -989,6 +1009,7 @@
               </details>
               <details id="demo-b2b" name="theme-demos">
                 <summary id="demo-b2b-title">B2B 顧客向けにセクションを切り替える</summary>
+                <p>現在のサンプルはハンドルが <code>b2b</code> のマーケットを想定しています。ご自身の B2B マーケットで「Show company info」を有効にしてください。</p>
                 <video
                   aria-labelledby="demo-b2b-title"
                   controls playsinline preload="none"

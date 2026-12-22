@@ -399,6 +399,14 @@
                 both instances of <code>link_card</code> in <code>index.json</code>.
               </p>
             </div>
+            <div class="exercise">
+              <h3>Compare two templates for the same product</h3>
+              <p>
+                In the default product template, Quantity is a section block. Preview the <code>blocks</code>
+                product template and move Inventory above Quantity inside Product form. The form stays in
+                place. Only the order of its children changes in <code>block_order</code>.
+              </p>
+            </div>
             <ul class="source-links">
               <li>
                 <a
@@ -408,6 +416,18 @@
                   aria-describedby="external-link-note"
                   >link_card.liquid <span aria-hidden="true">↗</span></a
                 >
+              </li>
+              <li>
+                <a
+                  href="https://github.com/benzookapi/shopify-barebone-theme-sample/blob/main/templates/product.blocks.json"
+                  target="_blank" rel="noopener" aria-describedby="external-link-note"
+                  >product.blocks.json <span aria-hidden="true">↗</span></a>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/benzookapi/shopify-barebone-theme-sample/blob/main/blocks/_product_form.liquid"
+                  target="_blank" rel="noopener" aria-describedby="external-link-note"
+                  >_product_form.liquid <span aria-hidden="true">↗</span></a>
               </li>
               <li>
                 <a
@@ -782,7 +802,7 @@
               <div>
                 <p>
                   Products assigned to the same template share its section configuration. For a different
-                  structure, create an alternate such as <code>product.featured.json</code> and assign it to
+                  structure, choose an alternate such as <code>product.blocks.json</code> and assign it to
                   the intended product. For a different value in the same structure, connect a compatible
                   setting to a product metafield using a dynamic source.
                 </p>
@@ -996,6 +1016,7 @@
               </details>
               <details id="demo-b2b" name="theme-demos">
                 <summary id="demo-b2b-title">Customize sections for B2B customers</summary>
+                <p>The sample uses the market handle <code>b2b</code>. Enable “Show company info” in the header for your B2B market.</p>
                 <video
                   aria-labelledby="demo-b2b-title"
                   controls playsinline preload="none"

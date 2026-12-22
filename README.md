@@ -16,7 +16,7 @@ Start with these core theme concepts:
 | [Templates](https://shopify.dev/docs/storefronts/themes/architecture/templates) | `templates/*.json`, `templates/*.liquid` | Page definitions that choose which sections render for each template type. Most templates are JSON; gift cards use Liquid. |
 | [Sections](https://shopify.dev/docs/storefronts/themes/architecture/sections) | `sections/*.liquid`, `sections/*.json` | Merchant-configurable page modules written with HTML, JavaScript, CSS, and Liquid. JSON files here are section groups, not templates. |
 | [Section blocks](https://shopify.dev/docs/storefronts/themes/architecture/sections/section-schema#blocks) | Block schemas inside `sections/*.liquid` | Section-specific repeated content defined inside a section schema. |
-| [Theme blocks](https://shopify.dev/docs/storefronts/themes/architecture/blocks) | `blocks/*.liquid` | Reusable UI components that sections render with `{% content_for 'blocks' %}` and allow with `{ "type": "@theme" }`. |
+| [Theme blocks](https://shopify.dev/docs/storefronts/themes/architecture/blocks) | `blocks/*.liquid` | Reusable components rendered in a fixed position or as reorderable children of a section or block. |
 | [App blocks](https://shopify.dev/docs/storefronts/themes/architecture/blocks/app-blocks) | Allowed from section schemas | Extension points for rendering [theme app extensions](https://shopify.dev/docs/apps/online-store/theme-app-extensions). |
 | [Section groups](https://shopify.dev/docs/storefronts/themes/architecture/section-groups) | `sections/*_group*.json` | Persistent groups such as header and footer. They split the theme editor navigation and can support [contextual section groups](https://shopify.dev/docs/storefronts/themes/architecture/section-groups#contextual-section-groups). |
 | [Dynamic sources](https://shopify.dev/docs/storefronts/themes/architecture/settings/dynamic-sources) | Theme editor setting connections | Theme editor feature for connecting store data instances to Liquid objects. |
@@ -31,7 +31,7 @@ Supporting folders in this sample:
 | `locales/` | Translation files for storefront content and theme editor labels. |
 | `snippets/` | Reusable Liquid partials included by layouts, sections, or blocks. |
 
-This sample intentionally keeps some older section-local blocks so you can see the classic section/block model. It also includes theme block examples that are closer to current Horizon-style composition, where small reusable UI parts live under `/blocks` and sections decide where those blocks can be placed.
+Compare [the two product templates](#theme-blocks) to see when to use section blocks and when to use theme blocks.
 
 # How to run
 Just for running this theme on your store, simply download this as a zip to upload to your store. However, most of this theme users must be developers who want to modify the code to apply the change immediately, which can be done by [Shopify CLI](https://shopify.dev/docs/storefronts/themes/tools/cli) with the following steps.
@@ -45,6 +45,9 @@ Just for running this theme on your store, simply download this as a zip to uplo
 4. If you're asked to login, follow the steps and copy and paste the two URLs shown on the CLI output for theme editor and storefront to your browser address bars.
 
 # How to install
+
+**Before publishing**, check the store’s customer account settings. This theme uses [Shopify’s account component](https://shopify.dev/docs/storefronts/themes/customer-engagement/account-component) when sign-in links are enabled. Publishing a theme without [legacy customer templates](https://shopify.dev/docs/storefronts/themes/architecture/templates#legacy-customer-account-templates) automatically upgrades stores still using legacy accounts.
+
 The steps above use a temporary development theme. To install the theme to your store permanently, run [shopify theme push --unpublished](https://shopify.dev/docs/api/shopify-cli/theme/theme-push) to create a new unpublished theme. For later updates, specify the target theme with `--theme <theme-id-or-name>` or choose the target from the CLI prompt. Use `shopify theme publish` only when you intentionally want to publish an uploaded theme as the live theme.
 
 # Sample list
@@ -70,12 +73,24 @@ The optional collection and search sections display matching product cards using
 
 ## Theme Blocks
 
-Shows how reusable UI components under `/blocks` can be rendered by a section with `{% content_for 'blocks' %}`. This pattern is useful when you want Horizon-style composition: sections define layout regions, and theme blocks provide portable merchant-configurable UI pieces.
+In the theme editor, preview the same product under **Products → Default product** and **Products → blocks**. You can compare both without changing the product’s template assignment.
 
-Examples in this repo:
-- [sections/home_theme_blocks.liquid](sections/home_theme_blocks.liquid) renders theme blocks on the home page.
-- [blocks/link_card.liquid](blocks/link_card.liquid), [blocks/collection_card.liquid](blocks/collection_card.liquid), and [blocks/product_card.liquid](blocks/product_card.liquid) are reusable link card blocks.
-- [sections/product_inventory.liquid](sections/product_inventory.liquid) and [blocks/inventory_block.liquid](blocks/inventory_block.liquid) show a product-specific theme block section.
+| Template | What to try |
+|---|---|
+| [product.json](templates/product.json) | Move Quantity above Variants. The [section](sections/product.liquid) defines and renders each local block. |
+| [product.blocks.json](templates/product.blocks.json) | Open **Product form** and move Inventory above Quantity. The [section](sections/product_blocks.liquid) fixes the form’s position. The [form block](blocks/_product_form.liquid) renders its children in the saved order. |
+
+The [static form](https://shopify.dev/docs/storefronts/themes/architecture/blocks/theme-blocks/static-blocks) has `static: true`. Its ID stays out of the section’s `block_order`. The form has its own `block_order` for Quantity and Inventory.
+
+Use the default template for line item properties and recommendations. Add the Selling plans block there to show optional subscriptions. Both templates show required plans automatically.
+
+Both templates use the same [option picker](snippets/product_options.liquid). Changing an option reloads the page with `option_values` so Shopify resolves the selection even for [products with more than 250 variants](https://shopify.dev/docs/storefronts/themes/product-merchandising/variants/support-high-variant-products). Choose options before entering quantity or other form values, which reset on reload.
+
+For a simpler example, edit either link card in the [home page grid](sections/home_theme_blocks.liquid). The [inventory block](blocks/inventory_block.liquid) also works in the [standalone inventory section](sections/product_inventory.liquid).
+
+## B2B market
+
+The [header override](sections/header_group.context.b2b.json) assumes a market handle of `b2b`. For a different handle, use the theme editor to enable **Show company info** in that market’s header and use the [contextual section group](https://shopify.dev/docs/storefronts/themes/architecture/section-groups#contextual-section-groups) Shopify generates. The [company section](sections/company.liquid) displays details only for signed-in B2B customers.
 
 # Trouble shooting 
 - If your changes to files are not applied to the theme editor or storefront, make sure the `dev` output of CLI shows `Synced` without errors. Even if you have no errors but the editor or storefront doesn't reflect the change, shut down the CLI with `Ctrl + C` to relaunch `shopify theme dev` (this sometimes happens when you modify the JSON template or section schema).
@@ -91,7 +106,6 @@ For example, once you access the language path like `/ja` in your storefront URL
      does ¥700 JPY with `currency=JPY&country=JP` without reading those parameters in code.
    ```
    If you want to check the behaviors above, try [the translation API](https://shopify.dev/docs/apps/markets/translate-content) or use [translation apps](https://apps.shopify.com/translate-and-adapt), and try [the local currency settings](https://help.shopify.com/en/manual/markets/pricing/set-up-local-currencies).
-- This sample doesn't have [customer my page implementation](https://shopify.dev/docs/storefronts/themes/architecture/templates/customers-account) because it recommends to use [new customer accounts](https://help.shopify.com/en/manual/customers/customer-accounts/new-customer-accounts) which is not given by theme templates, but Shopify native features like other checkout extensibility.
 - [Sections](https://shopify.dev/docs/storefronts/themes/architecture/sections) (`*.liquid`) do NOT need their corresponding [templates](https://shopify.dev/docs/storefronts/themes/architecture/templates) (`*.json`) always. For example, [the recommendation Ajax API](https://shopify.dev/docs/api/ajax/reference/product-recommendations) returns the result as the specified section without its template, and also you can render each section in JavaScript dynamically using [the section rendering API](https://shopify.dev/docs/api/section-rendering).
 - Give a section a preset to offer it in **Add section**. Use `enabled_on` or `disabled_on` when placement should be restricted. For example, the [theme block examples section](sections/home_theme_blocks.liquid) allows one instance on the home template.
 - Some global JavaScript objects like [window.Shopify](https://shopify.dev/docs/api/consent-tracking) are given by Shopify's generated code with [{{ content_for_header }}](https://shopify.dev/docs/storefronts/themes/architecture/layouts#content_for_header), and  global JS and CSS files are accessible with [the hosted file filters](https://shopify.dev/docs/api/liquid/filters/shopify_asset_url).
