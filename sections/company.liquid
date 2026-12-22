@@ -1,32 +1,18 @@
-{% comment %}
-  *** Company info (for B2B flow only, switched by store contextulization in 'header_group.json') ***
-  Read https://shopify.dev/docs/api/liquid/objects/company
-  Read https://shopify.dev/docs/themes/architecture/section-groups#contextual-section-groups
-{% endcomment %}
-{% if section.settings.show == true %}
+{% if section.settings.show and customer.b2b? %}
   <div class="my_section my_company" style="padding-bottom: 1em;">
     <!-- Company section -->
     {% render 'section_title' %}
 
-    {% if customer.b2b? == true %}
-      <h3>🏢 You'are accessing as a B2B customer.</h3>
-    {% endif %}
-
     <fieldset style="width: 70%; margin: 0 auto;">
-      <legend><b>Current company:</b> {{ customer.current_company.name }}</legend>
-      <p><b>Current location:</b> {{ customer.current_location.name }}</p>
+      <legend><b>Current company:</b> {{ customer.current_company.name | escape }}</legend>
+      <p><b>Current location:</b> {{ customer.current_location.name | escape }}</p>
       <p><b>Available locations:</b></p>
-      {% for locaion in customer.company_available_locations %}
+      {% for location in customer.company_available_locations %}
+        {% assign address = location.shipping_address %}
         <p>
-          {{ locaion.name }}
-          ({{ locaion.shipping_address.address1 }}
-          {{ locaion.shipping_address.address2 }}
-          {{ locaion.shipping_address.street }}
-          {{ locaion.shipping_address.attention }}
-          {{ locaion.shipping_address.city }}
-          {{ locaion.shipping_address.provice }}
-          {{ locaion.shipping_address.zip }}
-          {{ locaion.shipping_address.country }})
+          {{ location.name | escape }}
+          ({{ address.street | escape }} {{ address.attention | escape }} {{ address.city | escape }}
+          {{ address.province | escape }} {{ address.zip | escape }} {{ address.country | escape }})
         </p>
       {% endfor %}
     </fieldset>
@@ -42,7 +28,7 @@
       "id": "show",
       "label": "Show company info",
       "default": false,
-      "info": "This is supposed to be checked with store contextualization for B2B."
+      "info": "Enable this setting in your B2B market."
     }
   ],
   "enabled_on": {

@@ -3,8 +3,16 @@
   Read https://shopify.dev/docs/themes/architecture
 {% endcomment %}
 <!doctype html>
-<html>
+<html lang="{{ request.locale.iso_code }}">
   <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page_title | escape }}{% unless page_title contains shop.name %} – {{ shop.name | escape }}{% endunless %}</title>
+    {% if page_description != blank %}
+      <meta name="description" content="{{ page_description | escape }}">
+    {% endif %}
+    <link rel="canonical" href="{{ canonical_url | escape }}">
+
     <!-- Shopify generated header contents -->
     {% comment %}
       Read https://shopify.dev/docs/themes/architecture/layouts#content_for_header
@@ -15,7 +23,7 @@
     {{ 'my_css.css' | asset_url | stylesheet_tag }}
 
     <!-- My own global JavaScript -->
-    {{ 'my_js.js' | asset_url | script_tag }}
+    <script src="{{ 'my_js.js' | asset_url }}" defer></script>
 
     <!-- My own font CSS (if selected only) -->
     {% comment %}
@@ -35,7 +43,7 @@
       {% comment %}
         Read https://shopify.dev/docs/themes/architecture/layouts#content_for_layout
       {% endcomment %}
-      {{ content_for_layout }}
+      <main>{{ content_for_layout }}</main>
 
       <!-- My own footer group -->
       {% sections 'footer_group' %}

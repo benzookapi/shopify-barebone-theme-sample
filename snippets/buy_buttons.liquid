@@ -1,0 +1,15 @@
+{% doc %}
+  Submits the resolved variant from a product form.
+  @param {form} form - Enclosing product form
+  @param {variant} [variant] - Missing for a combination that doesn't exist
+{% enddoc %}
+
+{% if variant.available %}
+  <input type="hidden" name="id" value="{{ variant.id }}">
+  <button type="submit" class="my_font_large my_bottom_space">{{ 'product.add' | t }}</button>
+  {{ form | payment_button }}
+{% elsif variant %}
+  <button disabled>{{ 'product.sold_out' | t }}</button>
+{% else %}
+  <button disabled>{{ 'product.unavailable' | t }}</button>
+{% endif %}

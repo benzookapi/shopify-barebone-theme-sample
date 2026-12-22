@@ -18,7 +18,7 @@
               {% if product.images != empty %}
                 {{ product | image_url: width: 50 | image_tag: height: 50 }}
               {% else %}
-                <img alt="No image" src="" width="50" height="50" loading="lazy">
+                {{ 'product-1' | placeholder_svg_tag: 'my_thumbnail' }}
               {% endif %}
             </a>
           </div>

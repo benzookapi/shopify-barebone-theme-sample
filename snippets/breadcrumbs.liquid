@@ -1,45 +1,6 @@
 {% doc %}
-  Unified breadcrumb navigation snippet.
-
-  Renders nothing on the home page (template.name == 'index').
-
-  For product pages, resolution is attempted in priority order:
-
-    Priority 1 — Shopify taxonomy category (product.category):
-      Reads product.category.ancestors (root → direct parent) and product.category
-      to resolve the full hierarchy automatically.
-      Each level is looked up via collections[category.id], so collection handles
-      must equal the Shopify taxonomy category ID (e.g. 'hb-1-9-6').
-      Category nodes with no matching collection are skipped silently.
-
-    Priority 2 — custom.breadcrumb_collections metafield:
-      Used when no taxonomy category is set on the product.
-      Pipe-separated collection handles are resolved via collections[handle].
-
-    Priority 3 — Navigation menu traversal (fallback):
-      Used when neither taxonomy category nor metafield is available,
-      and for all non-product pages.
-
-  For all other pages (collection, article, blog, page, search, 404):
-    Traverses the navigation menu specified by menu_handle (default: breadcrumb-nav).
-    Uses link.active and link.child_active to locate ancestors and current page
-    up to 4 levels deep.
-    If the current page is not listed in the menu, page_title is shown as the
-    current crumb (graceful fallback — covers articles, static pages, etc.).
-
-  Collection handle convention for taxonomy (priority 1):
-    In Shopify admin, create collections with handles equal to the taxonomy category ID.
-    Example: category ID 'hb-1-9-6' → collection handle 'hb-1-9-6'.
-
-  Metafield setup for product pages, priority 2 (Settings > Custom data > Products):
-    Namespace & key : custom.breadcrumb_collections
-    Type            : Single line text
-    Example value   : clothing|mens|mens-tops
-    (pipe-separated collection handles, shallowest ancestor first)
-
-  Menu setup for all other pages (Online Store > Navigation):
-    Create a menu with the handle specified by menu_handle (default: breadcrumb-nav).
-    Build the full category hierarchy as nested menu links up to 4 levels deep.
+  Resolves product taxonomy, collection handles, then the active menu path.
+  See docs/breadcrumbs.md for setup.
 
   @param {string} [menu_handle] - Handle of the navigation menu. Defaults to 'breadcrumb-nav'.
 
@@ -111,64 +72,22 @@
 
   {%- endif -%}
 
-  {%- comment %}
-    Priority 3: Menu traversal — used for all non-product pages, and for product
-    pages where neither taxonomy category nor metafield is available.
-    Ancestors are collected into crumb_string; the exact active link becomes
-    bc_current_title/url. If the current page is not in the menu, bc_current_title
-    remains page_title (fallback).
-  {% endcomment -%}
   {%- unless bc_resolved -%}
-    {%- assign breadcrumb_menu = linklists[resolved_menu_handle] -%}
-    {%- assign found = false -%}
+    {%- assign links = linklists[resolved_menu_handle].links -%}
+    {%- for depth in (1..4) -%}
+      {%- assign current = links | find: 'active', true -%}
+      {%- if current -%}
+        {%- assign bc_current_title = current.title -%}
+        {%- assign bc_current_url = current.url -%}
+        {%- break -%}
+      {%- endif -%}
 
-    {%- if breadcrumb_menu != blank -%}
-      {%- for l1 in breadcrumb_menu.links -%}
-        {%- unless found -%}
-          {%- if l1.active -%}
-            {%- assign bc_current_title = l1.title -%}
-            {%- assign bc_current_url = l1.url -%}
-            {%- assign found = true -%}
-          {%- elsif l1.child_active -%}
-            {%- capture crumb_string -%}{{ l1.title }}::{{ l1.url }}{%- endcapture -%}
-            {%- for l2 in l1.links -%}
-              {%- unless found -%}
-                {%- if l2.active -%}
-                  {%- assign bc_current_title = l2.title -%}
-                  {%- assign bc_current_url = l2.url -%}
-                  {%- assign found = true -%}
-                {%- elsif l2.child_active -%}
-                  {%- capture crumb_string -%}{{ crumb_string }}|{{ l2.title }}::{{ l2.url }}{%- endcapture -%}
-                  {%- for l3 in l2.links -%}
-                    {%- unless found -%}
-                      {%- if l3.active -%}
-                        {%- assign bc_current_title = l3.title -%}
-                        {%- assign bc_current_url = l3.url -%}
-                        {%- assign found = true -%}
-                      {%- elsif l3.child_active -%}
-                        {%- capture crumb_string -%}{{ crumb_string }}|{{ l3.title }}::{{ l3.url }}{%- endcapture -%}
-                        {%- for l4 in l3.links -%}
-                          {%- unless found -%}
-                            {%- if l4.active -%}
-                              {%- assign bc_current_title = l4.title -%}
-                              {%- assign bc_current_url = l4.url -%}
-                              {%- assign found = true -%}
-                            {%- endif -%}
-                          {%- endunless -%}
-                        {%- endfor -%}
-                        {%- unless found -%}{%- assign found = true -%}{%- endunless -%}
-                      {%- endif -%}
-                    {%- endunless -%}
-                  {%- endfor -%}
-                  {%- unless found -%}{%- assign found = true -%}{%- endunless -%}
-                {%- endif -%}
-              {%- endunless -%}
-            {%- endfor -%}
-            {%- unless found -%}{%- assign found = true -%}{%- endunless -%}
-          {%- endif -%}
-        {%- endunless -%}
-      {%- endfor -%}
-    {%- endif -%}
+      {%- assign parent = links | find: 'child_active', true -%}
+      {%- unless parent -%}{%- break -%}{%- endunless -%}
+      {%- if crumb_string != blank -%}{%- assign crumb_string = crumb_string | append: '|' -%}{%- endif -%}
+      {%- capture crumb_string -%}{{ crumb_string }}{{ parent.title }}::{{ parent.url }}{%- endcapture -%}
+      {%- assign links = parent.links -%}
+    {%- endfor -%}
   {%- endunless -%}
 
   {%- assign crumb_items = crumb_string | split: '|' -%}
@@ -187,15 +106,15 @@
       {%- for crumb in crumb_items -%}
         {%- assign parts = crumb | split: '::' -%}
         <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-          <a class="breadcrumbs__link" href="{{ parts[1] }}" itemprop="item">
-            <span itemprop="name">{{ parts[0] }}</span>
+          <a class="breadcrumbs__link" href="{{ parts[1] | escape }}" itemprop="item">
+            <span itemprop="name">{{ parts[0] | escape }}</span>
           </a>
           <meta itemprop="position" content="{{ forloop.index | plus: 1 }}">
         </li>
       {%- endfor -%}
 
       <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-        <span class="breadcrumbs__current" itemprop="name" aria-current="page">{{ bc_current_title }}</span>
+        <span class="breadcrumbs__current" itemprop="name" aria-current="page">{{ bc_current_title | escape }}</span>
         <meta itemprop="position" content="{{ current_position }}">
       </li>
 

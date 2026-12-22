@@ -1,6 +1,6 @@
 {
   "context": {
-    "b2b": true
+    "market": "b2b"
   },
   "parent": "header_group.json",
   "sections": {

@@ -1,0 +1,20 @@
+{% doc %}
+  Shows only the plans offered for this variant.
+  @param {variant} variant - Selected variant
+{% enddoc %}
+
+{% if variant.selling_plan_allocations.size > 0 %}
+  <label>
+    {{ 'product.plan' | t }}
+    <select name="selling_plan">
+      {% unless variant.requires_selling_plan %}
+        <option value="">{{ 'product.once' | t }}</option>
+      {% endunless %}
+      {% for allocation in variant.selling_plan_allocations %}
+        <option value="{{ allocation.selling_plan.id }}">
+          {{ allocation.selling_plan.name | escape }} – {{ allocation.price | money_with_currency }}
+        </option>
+      {% endfor %}
+    </select>
+  </label>
+{% endif %}

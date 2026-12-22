@@ -12,7 +12,7 @@
 
   <!-- Rendering blocks -->
   {% for block in section.blocks %}
-    <div class="my_block">
+    <div class="my_block" {{ block.shopify_attributes }}>
       <div class="my_block_title">Block ({% increment i %})</div>
 
       {% case block.type %}

@@ -1,0 +1,20 @@
+{% doc %}
+  Keeps the product form in place while its child blocks can move.
+  @example
+  {% content_for 'block', type: '_product_form', id: 'purchase' %}
+{% enddoc %}
+
+{% assign variant = product.selected_or_first_available_variant %}
+{% form 'product', product %}
+  {% render 'product_options', product: product %}
+  {% content_for 'blocks' %}
+  {% render 'selling_plans', variant: variant %}
+  {% render 'buy_buttons', form: form, variant: variant %}
+{% endform %}
+
+{% schema %}
+{
+  "name": "t:blocks.product_form",
+  "blocks": [{ "type": "_quantity" }, { "type": "inventory_block" }]
+}
+{% endschema %}

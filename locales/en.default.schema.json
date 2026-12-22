@@ -90,6 +90,14 @@
                     "content": "Required metafields — Customer: namespace=custom, key=access_code (single_line_text_field). Product: namespace=custom, key=access_codes (list.single_line_text_field)."
                 }
             }
+        },
+        "product_blocks": {
+            "name": "Product with theme blocks"
         }
+    },
+    "blocks": {
+        "product_form": "Product form",
+        "quantity": "Quantity",
+        "inventory": "Inventory"
     }
 }

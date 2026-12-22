@@ -8,147 +8,53 @@
 
   <h2>{{ section.settings.my_title }}</h2>
 
-  <div style="overflow: hidden; margin: 0 auto;">
-    <!-- Product image -->
-    <div style="float: left; width: 65%;">
-      <fieldset>
-        <legend>{{ product.title }}</legend>
-        <div id="my_img">
-          {% if product.images != empty %}
-            {{ product | image_url: width: 600 | image_tag: height: 600, srcset: null, alt: '🫥 No image' }}
-          {% else %}
-            <img alt="No image" width="600" height="600" loading="lazy">
-          {% endif %}
+  {% assign variant = product.selected_or_first_available_variant %}
+  {% assign plan_block = section.blocks | find: 'type', 'my_type_6' %}
+  <div class="my_product_columns">
+    {% render 'product_details', product: product %}
+    {% form 'product', product %}
+      {% for block in section.blocks %}
+        <div class="my_block" {{ block.shopify_attributes }}>
+          <div class="my_block_title">Block ({{ forloop.index0 }})</div>
+
+          {% case block.type %}
+            {% when 'my_type_1' %}
+              {{ block.settings.my_text | escape }}
+
+            {% when 'my_type_2' %}
+              {% render 'product_options', product: product %}
+
+            {% when 'my_type_3' %}
+              <label>
+                {{ 'product.quantity' | t }}
+                <input type="number" name="quantity" min="1" value="1">
+              </label>
+
+            {% when 'my_type_4' %}
+              <label for="my_line_prop">Line item properties:</label>
+              <select name="properties[My Line Property]" id="my_line_prop">
+                <option value=""></option>
+                <option value="Value-1">Value 1</option>
+                <option value="Value-2">Value 2</option>
+                <option value="Value-3">Value 3</option>
+              </select>
+
+            {% when 'my_type_5' %}
+              {% if variant.requires_selling_plan and plan_block == blank %}
+                {% render 'selling_plans', variant: variant %}
+              {% endif %}
+              {% render 'buy_buttons', form: form, variant: variant %}
+
+            {% when 'my_type_6' %}
+              {% render 'selling_plans', variant: variant %}
+
+            {% when '@app' %}
+              {% render block %}
+          {% endcase %}
         </div>
-        <div>{{ product.description }}</div>
-      </fieldset>
-    </div>
-    <div style="float: left; width: 30%; margin-left: 3px;">
-      <!-- Rendering blocks within the product form -->
-      {% form 'product', product %}
-        {% for block in section.blocks %}
-          <div class="my_block" style="margin-top: 6px;">
-            <div class="my_block_title">Block ({% increment i %})</div>
-
-            {% case block.type %}
-              {% when 'my_type_1' %}
-                <!-- Free text -->
-                {% comment %}
-                  You can choose the metafield for the text block with dynamic sources.
-                   Read https://shopify.dev/docs/themes/architecture/settings/dynamic-sources
-                {% endcomment %}
-                <div style="text-align: left;" class="my_left_space my_bottom_space my_top_space">
-                  <b>Text:</b> {{ block.settings.my_text }}
-                </div>
-
-              {% when 'my_type_2' %}
-                <!-- Variant selector -->
-                <select name="id" class="my_top_space my_bottom_space" onchange="idChange(this);" id="my_id">
-                  {% for variant in product.variants %}
-                    <option
-                      value="{{ variant.id }}"
-                      {% if variant == product.selected_or_first_available_variant %}
-                        selected="selected"
-                      {% endif %}
-                      data-img="{% if variant.image %}{{ variant | image_url: width: 600 }}{% elsif product.images != empty %}{{ product | image_url: width: 600 }}{% endif %}"
-                      data-price="{{ variant.price | money_with_currency}}"
-                    >
-                      {{ variant.title }} - {{ variant.price | money }}
-                    </option>
-                  {% endfor %}
-                </select>
-                <div class="my_bottom_space my_font_large" id="my_price">{{ product.price | money_with_currency }}</div>
-
-              {% when 'my_type_3' %}
-                <!-- Quantity input -->
-                <div class="my_top_space my_bottom_space">
-                  <label for="my_quantity">Quantity:</label>
-                  <input type="text" name="quantity" id="my_quantity" min="1" value="1" size="10">
-                </div>
-
-              {% when 'my_type_4' %}
-                <!-- Line intem properties -->
-                <label for="my_line_prop">Line item properties:</label>
-                <select name="properties[My Line Property]" class="my_top_space my_bottom_space" id="my_line_prop">
-                  <option value=""></option>
-                  <option value="Value-1">Value 1</option>
-                  <option value="Value-2">Value 2</option>
-                  <option value="Value-3">Value 3</option>
-                </select>
-
-              {% when 'my_type_5' %}
-                <!-- Buy buttons (Add to cart / Buy now) -->
-                <div style="margin: 0 auto; width: 80%;">
-                  <input
-                    type="submit"
-                    value="Add to cart"
-                    style="width: 100%;"
-                    class="my_top_space my_bottom_space my_font_large"
-                  >
-                  {{ form | payment_button }}
-                </div>
-                <p>&nbsp;</p>
-
-              {% when 'my_type_6' %}
-                <!-- Selling Plan selector -->
-                {% comment %}
-                  Read https://shopify.dev/docs/themes/pricing-payments/purchase-options/subscription-ux-guidelines
-                {% endcomment %}
-                <fieldset id="my_plan" style="text-align: left;">
-                  <legend>Choose your selling plan</legend>
-                  <div>
-                    <input
-                      type="radio"
-                      id="na99999"
-                      name="selling_plan"
-                      value=""
-                    >
-                    <label for="na99999">One-time purchase</label>
-                  </div>
-                  {% for selling_plan_group in product.selling_plan_groups %}
-                    {% for selling_plan in selling_plan_group.selling_plans %}
-                      <div>
-                        <input
-                          type="radio"
-                          id="{{ selling_plan.id }}"
-                          name="selling_plan"
-                          value="{{ selling_plan.id }}"
-                        >
-                        <label for="{{ selling_plan.id }}">{{ selling_plan.name }}</label>
-                      </div>
-                    {% endfor %}
-                  {% endfor %}
-                </fieldset>
-                <p>
-                  👉
-                  <a
-                    href="https://shopify.dev/docs/themes/pricing-payments/purchase-options/subscription-ux-guidelines"
-                    target="_blank"
-                    >Dev. doc</a
-                  >
-                </p>
-
-              {% when '@app' %}
-                <!-- App block -->
-                {% comment %}
-                  Read https://shopify.dev/docs/themes/architecture/sections/app-blocks
-                {% endcomment %}
-                {% render block %}
-                <p>
-                  👉
-                  <a
-                    href="https://shopify.dev/docs/themes/architecture/sections/app-blocks"
-                    target="_blank"
-                    >Dev. doc</a
-                  >
-                </p>
-            {% endcase %}
-          </div>
-        {% endfor %}
-      {% endform %}
-    </div>
+      {% endfor %}
+    {% endform %}
   </div>
-  <div style="float: none;"></div>
 
   <!-- Recommendation -->
   {% comment %}
@@ -163,23 +69,6 @@
 </div>
 
 <script>
-  // The given variant id in the URL paramerers
-  const given_id = new URLSearchParams(window.location.search).get('variant');
-
-  // Change the product image and price based on the selected variants and the URL parameter.
-  const idChange = (obj) => {
-    document.querySelector('#my_img > img').src = obj.options[obj.selectedIndex].dataset.img;
-    document.querySelector('#my_price').innerHTML = obj.options[obj.selectedIndex].dataset.price;
-    if (given_id != obj.value) {
-      const params = new URLSearchParams(window.location.search);
-      params.set('variant', obj.value);
-      window.location.search = params.toString();
-    }
-  };
-  // Set the initial selection.
-  idChange(document.querySelector('#my_id'));
-
-  // Call the recommendation Ajax API to reder the result responsed by 'sections/recommendations.liquid'.
   // Read https://shopify.dev/docs/api/ajax/reference/product-recommendations
   if (!Shopify.designMode) {
     // If this is shown in the theme editor, cross origin network error occurrs, so this should be called on the storefront only.
@@ -222,23 +111,28 @@
     },
     {
       "name": "Variants",
-      "type": "my_type_2"
+      "type": "my_type_2",
+      "limit": 1
     },
     {
       "name": "Quantity",
-      "type": "my_type_3"
+      "type": "my_type_3",
+      "limit": 1
     },
     {
       "name": "Line item properties",
-      "type": "my_type_4"
+      "type": "my_type_4",
+      "limit": 1
     },
     {
       "name": "Buy buttons",
-      "type": "my_type_5"
+      "type": "my_type_5",
+      "limit": 1
     },
     {
       "name": "Selling plans",
-      "type": "my_type_6"
+      "type": "my_type_6",
+      "limit": 1
     },
     {
       "type": "@app"

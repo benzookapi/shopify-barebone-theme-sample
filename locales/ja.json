@@ -3,13 +3,37 @@
         "home_page": {
             "message": "このメッセージは上で選んだ言語にもとづいて変わります。"
         },
-        "customer_login": {
-            "message": "新しいお客様ログインを使ってください。"
+        "customer_filtered_collection": {
+            "login_required": "商品を見るにはログインしてください。",
+            "login_link": "ログイン",
+            "no_access": "このアカウントで閲覧できる商品はありません。",
+            "no_products": "該当する商品がありません。"
+        },
+        "customer_filtered_search": {
+            "login_required": "商品を検索するにはログインしてください。",
+            "login_link": "ログイン",
+            "no_access": "このアカウントで閲覧できる商品はありません。",
+            "no_results": "該当する商品がありません。"
         }
     },
     "snipets": {
         "hello": {
             "text": "こんにちは、 {{ name }}さん！"
         }
+    },
+    "general": {
+        "breadcrumbs": {
+            "home": "ホーム"
+        }
+    },
+    "product": {
+        "quantity": "数量",
+        "add": "カートに追加",
+        "sold_out": "売り切れ",
+        "unavailable": "この組み合わせは選べません",
+        "stock": "在庫数 {{ quantity }}",
+        "available": "在庫あり",
+        "plan": "購入プラン",
+        "once": "通常購入"
     }
 }

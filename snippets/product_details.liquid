@@ -1,0 +1,25 @@
+{% doc %}
+  Displays the product and the image for the current selection.
+  @param {product} product - Product on the page
+{% enddoc %}
+
+{% assign image = product.selected_or_first_available_variant.image | default: product.featured_image %}
+<fieldset>
+  <legend>{{ product.title | escape }}</legend>
+  {% if image %}
+    {{ image | image_url: width: 600 | image_tag: loading: 'eager' }}
+  {% else %}
+    {{ 'product-1' | placeholder_svg_tag }}
+  {% endif %}
+  {{ product.description }}
+</fieldset>
+
+{% stylesheet %}
+  .my_product_columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1rem;
+  }
+  .my_product_columns fieldset { min-width: 0; }
+  .my_product_columns img { max-width: 100%; height: auto; }
+{% endstylesheet %}

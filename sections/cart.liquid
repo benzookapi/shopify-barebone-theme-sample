@@ -23,7 +23,7 @@
                 {% if item.image != null %}
                   {{ item | image_url: width: 50 | image_tag: height: 50 }}
                 {% else %}
-                  <img alt="No image" src="" width="50" height="50" loading="lazy">
+                  {{ 'product-1' | placeholder_svg_tag: 'my_thumbnail' }}
                 {% endif %}
               </td>
               <td style="text-align: left; padding-left: 1em;">
@@ -82,7 +82,7 @@
         {% if cart.item_count > 0 %}
           <!-- Rendering blocks -->
           {% for block in section.blocks %}
-            <div class="my_block" style="">
+            <div class="my_block" {{ block.shopify_attributes }}>
               <div class="my_block_title">Block ({% increment i %})</div>
 
               {% case block.type %}

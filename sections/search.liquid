@@ -18,10 +18,10 @@
         <tr>
           <td style="width: 10%; height: 70px;">
             <!-- Item image -->
-            {% if item.images != empty %}
+            {% if item.featured_image != blank %}
               {{ item | image_url: width: 50 | image_tag: height: 50 }}
             {% else %}
-              <img alt="No image" src="" width="50" height="50" loading="lazy">
+              {{ 'product-1' | placeholder_svg_tag: 'my_thumbnail' }}
             {% endif %}
           </td>
           <td style="text-align: left; padding-left: 1em;">

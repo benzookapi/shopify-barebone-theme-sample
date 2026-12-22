@@ -16,7 +16,7 @@
 
   <!-- Rendering blocks -->
   {% for block in section.blocks %}
-    <div class="my_block">
+    <div class="my_block" {{ block.shopify_attributes }}>
       <div class="my_block_title">Block ({% increment i %})</div>
 
       {% case block.type %}
@@ -35,7 +35,7 @@
         {% when 'my_type_3' %}
           <!-- URL link -->
           <p>
-            <a href="{{ block.settings.my_url.url }}">My URL: {{ block.settings.my_url.url }}</a>
+            <a href="{{ block.settings.my_url | escape }}">My URL: {{ block.settings.my_url | escape }}</a>
           </p>
       {% endcase %}
     </div>

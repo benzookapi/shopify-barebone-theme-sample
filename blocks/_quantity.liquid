@@ -1,0 +1,12 @@
+<label>
+  {{ 'product.quantity' | t }}
+  <input type="number" name="quantity" min="1" value="1">
+</label>
+
+{% schema %}
+{
+  "name": "t:blocks.quantity",
+  "class": "my_bottom_space",
+  "presets": [{ "name": "t:blocks.quantity" }]
+}
+{% endschema %}

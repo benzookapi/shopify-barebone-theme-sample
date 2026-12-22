@@ -14,7 +14,9 @@
 
   <p style="text-align: right;" class="my_right_space">
     <!-- Account page link -->
-    👤 <a href="{{ routes.account_url }}">My page</a>&nbsp;&nbsp;&nbsp;&nbsp;
+    {% if shop.customer_accounts_enabled %}
+      <shopify-account menu="customer-account-main-menu"></shopify-account>
+    {% endif %}
 
     <!-- Cart link -->
     🛒 <a href="{{ routes.cart_url }}">My cart: {{ cart.item_count }}</a>&nbsp;&nbsp;&nbsp;&nbsp;
@@ -66,7 +68,7 @@
   <!-- Rendering blocks -->
   <div style="overflow: hidden; padding-left: 20px;">
     {% for block in section.blocks %}
-      <div class="my_block" style="float: left;">
+      <div class="my_block" style="float: left;" {{ block.shopify_attributes }}>
         <div class="my_block_title">Block ({% increment i %})</div>
 
         {% case block.type %}
@@ -94,7 +96,7 @@
   // Read https://shopify.dev/docs/themes/navigation-search/search
   const input = document.querySelector('#my_search');
   input.addEventListener('keypress', (e) => {
-    if (event.key === 'Enter') {
+    if (e.key === 'Enter') {
       const path = `{{ request.locale.root_url }}/`.replace(/\/\//, '/');
       window.location.href = `${path}search?q=${input.value}&type=product&options[unavailable_products]=hide&options[prefix]=last`;
     }

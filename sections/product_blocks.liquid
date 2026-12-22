@@ -1,0 +1,16 @@
+<div class="my_section my_product">
+  {% render 'section_title' %}
+  <div class="my_product_columns">
+    {% render 'product_details', product: product %}
+    {% content_for 'block', type: '_product_form', id: 'purchase' %}
+  </div>
+  {% content_for 'blocks' %}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.product_blocks.name",
+  "enabled_on": { "templates": ["product"] },
+  "blocks": [{ "type": "@app" }]
+}
+{% endschema %}

@@ -90,6 +90,14 @@
           "content": "必要なメタフィールド — Customer: namespace=custom, key=access_code (single_line_text_field). Product: namespace=custom, key=access_codes (list.single_line_text_field)."
         }
       }
+    },
+    "product_blocks": {
+      "name": "商品（テーマブロック）"
     }
+  },
+  "blocks": {
+    "product_form": "購入フォーム",
+    "quantity": "数量",
+    "inventory": "在庫"
   }
 }

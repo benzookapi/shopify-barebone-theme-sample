@@ -1,0 +1,20 @@
+{
+  "sections": {
+    "main": {
+      "type": "product_blocks",
+      "blocks": {
+        "purchase": {
+          "type": "_product_form",
+          "static": true,
+          "blocks": {
+            "quantity": { "type": "_quantity" },
+            "stock": { "type": "inventory_block" }
+          },
+          "block_order": ["quantity", "stock"]
+        }
+      },
+      "block_order": []
+    }
+  },
+  "order": ["main"]
+}

@@ -1,0 +1,40 @@
+{% doc %}
+  Lets Shopify resolve the selected option IDs on the next page load.
+  @param {product} product - Product on the page
+{% enddoc %}
+
+{% unless product.has_only_default_variant %}
+  <div data-product-options>
+    {% for option in product.options_with_values %}
+      <label>
+        {{ option.name | escape }}
+        <select>
+          {% for value in option.values %}
+            <option value="{{ value.id }}" {% if value.selected %}selected{% endif %}>
+              {{ value.name | escape }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+    {% endfor %}
+  </div>
+{% endunless %}
+
+{% assign variant = product.selected_or_first_available_variant %}
+{% if variant %}
+  <p class="my_font_large">{{ variant.price | money_with_currency }}</p>
+{% endif %}
+
+{% javascript %}
+  document.addEventListener('change', (event) => {
+    const options = event.target.closest('[data-product-options]');
+    if (!options) return;
+
+    const ids = Array.from(options.querySelectorAll('select'), (select) => select.value);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('variant');
+    url.searchParams.delete('selling_plan');
+    url.searchParams.set('option_values', ids.join(','));
+    window.location.assign(url);
+  });
+{% endjavascript %}
